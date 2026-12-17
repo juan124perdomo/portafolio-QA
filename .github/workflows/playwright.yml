@@ -50,3 +50,40 @@ jobs:
           name: reporte-playwright
           path: "1 - SauceDemo (UI)/04 - automatizacion-playwright/playwright-report/"
           retention-days: 30
+
+ # Segundo trabajo: el proyecto 3 (Automation Exercise)
+  pruebas-automation-exercise:            # 👉 1. otro nombre
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: "3 - Automation Exercise (UI + API)/04 - automatizacion-playwright"   # 👉 2. otra carpeta
+
+    # 👉 3. los secrets que cargaste, como variables de entorno
+    env:
+      TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar navegadores
+        run: npx playwright install --with-deps
+
+      - name: Correr las pruebas
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: reporte-automation-exercise
+          path: "3 - Automation Exercise (UI + API)/04 - automatizacion-playwright/playwright-report/"
+          retention-days: 30
