@@ -12,8 +12,8 @@ Una tienda en línea que expone **interfaz y API en la misma aplicación**. Eso 
 | Análisis funcional | ✅ Terminado |
 | Plan de pruebas | ✅ Terminado |
 | Ejecución manual con evidencias | ✅ Terminado: 30 casos, todos OK |
-| Automatización de la API (Playwright `request`) | 🔨 En curso |
-| Automatización de la interfaz e integración continua | ⏳ Pendiente |
+| Automatización de la API (Playwright `request`) | ✅ Terminado: 14 endpoints, 16 pruebas |
+| Prueba híbrida (API + interfaz) e integración continua | ✅ Terminado: GitHub Actions en 3 navegadores |
 
 ---
 
@@ -24,6 +24,7 @@ Una tienda en línea que expone **interfaz y API en la misma aplicación**. Eso 
 | `01 - Analisis funcional` | Dos historias de usuario con cabecera Rol / Funcionalidad / Objetivo, restricciones del módulo y criterios de aceptación en formato Given / When / Then. |
 | `02 - Plan de pruebas` | Matrices de casos diseñados antes de ejecutar: tipo de prueba, datos, elemento a probar y resultado esperado. |
 | `03 - Modulos probados` | Ejecución real: matrices con estado (OK / NOK / PDTE) y fecha, y un documento de evidencias por módulo con las capturas de cada caso. |
+| `04 - automatizacion-playwright` | Pruebas automatizadas con Playwright: la API completa y una prueba híbrida que combina API e interfaz. |
 
 ---
 
@@ -52,10 +53,35 @@ Los casos exploratorios documentan comportamientos que no se ven a simple vista.
 
 ---
 
-## Lo que sigue
+## Automatización
 
-La API de Automation Exercise no tiene límite de uso, así que puede correr en integración continua. El plan es:
+### API (`tests/api-productos.spec.ts`)
 
-1. **API con el `request` de Playwright:** consulta de productos, búsqueda y el ciclo de vida de una cuenta (crear, consultar y eliminar).
-2. **Prueba híbrida:** crear la cuenta por API, iniciar sesión por la interfaz y eliminarla por API al terminar. Así la prueba no depende de datos creados a mano.
-3. **GitHub Actions**, igual que en el [Proyecto 1](../1%20-%20SauceDemo%20%28UI%29/README.md).
+Cubre los 14 endpoints documentados: productos, marcas, búsqueda, inicio de sesión y el ciclo de vida de una cuenta (crear, consultar, editar y eliminar).
+
+**Hallazgo:** la API responde **HTTP 200 incluso cuando hay un error**. El error real viene dentro del cuerpo, en `responseCode` (405, 400 o 404). Una prueba que solo mira el status daría por buena una petición rechazada. Por eso cada prueba verifica también el cuerpo.
+
+Las pruebas que crean una cuenta y después la editan o la eliminan van en `test.describe.serial`, porque cada paso depende del anterior.
+
+### Prueba híbrida (`tests/hibrido.spec.ts`)
+
+1. **Antes** (`beforeEach`): crea una cuenta nueva por API.
+2. **Prueba:** inicia sesión con esa cuenta por la interfaz y verifica que entró con ella.
+3. **Después** (`afterEach`): elimina la cuenta por API, aunque la prueba falle.
+
+Así la prueba no depende de datos creados a mano y no deja cuentas sueltas.
+
+### Integración continua
+
+Corre en GitHub Actions en cada push, en Chromium, Firefox y WebKit, igual que el [Proyecto 1](../1%20-%20SauceDemo%20%28UI%29/README.md). Las credenciales de prueba se guardan como *secrets* del repositorio: nunca se suben al código.
+
+### Cómo correrlo
+
+```powershell
+cd "3 - Automation Exercise (UI + API)/04 - automatizacion-playwright"
+npm ci
+npx playwright install
+npx playwright test
+```
+
+Necesita un archivo `.env` con `TEST_EMAIL` y `TEST_PASSWORD` de una cuenta existente.
