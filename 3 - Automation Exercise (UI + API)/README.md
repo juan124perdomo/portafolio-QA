@@ -13,7 +13,8 @@ Una tienda en línea que expone **interfaz y API en la misma aplicación**. Eso 
 | Plan de pruebas | ✅ Terminado |
 | Ejecución manual con evidencias | ✅ Terminado: 30 casos, todos OK |
 | Automatización de la API (Playwright `request`) | ✅ Terminado: 14 endpoints, 16 pruebas |
-| Prueba híbrida (API + interfaz) e integración continua | ✅ Terminado: GitHub Actions en 3 navegadores |
+| Automatización de la interfaz (inicio de sesión y búsqueda) | ✅ Terminado: 3 pruebas, 2 de ellas híbridas (API + interfaz) |
+| Integración continua | ✅ Terminado: GitHub Actions en 3 navegadores |
 
 ---
 
@@ -24,7 +25,7 @@ Una tienda en línea que expone **interfaz y API en la misma aplicación**. Eso 
 | `01 - Analisis funcional` | Dos historias de usuario con cabecera Rol / Funcionalidad / Objetivo, restricciones del módulo y criterios de aceptación en formato Given / When / Then. |
 | `02 - Plan de pruebas` | Matrices de casos diseñados antes de ejecutar: tipo de prueba, datos, elemento a probar y resultado esperado. |
 | `03 - Modulos probados` | Ejecución real: matrices con estado (OK / NOK / PDTE) y fecha, y un documento de evidencias por módulo con las capturas de cada caso. |
-| `04 - automatizacion-playwright` | Pruebas automatizadas con Playwright: la API completa y una prueba híbrida que combina API e interfaz. |
+| `04 - automatizacion-playwright` | Pruebas automatizadas con Playwright: la API completa, el inicio de sesión (correcto e incorrecto) y la búsqueda por la interfaz. |
 
 ---
 
@@ -63,13 +64,25 @@ Cubre los 14 endpoints documentados: productos, marcas, búsqueda, inicio de ses
 
 Las pruebas que crean una cuenta y después la editan o la eliminan van en `test.describe.serial`, porque cada paso depende del anterior.
 
-### Prueba híbrida (`tests/hibrido.spec.ts`)
+### Inicio de sesión: pruebas híbridas (`tests/hibrido.spec.ts` y `tests/loginIncorrecto.spec.ts`)
 
 1. **Antes** (`beforeEach`): crea una cuenta nueva por API.
-2. **Prueba:** inicia sesión con esa cuenta por la interfaz y verifica que entró con ella.
+2. **Prueba**, por la interfaz:
+   - **Contraseña correcta:** verifica que entró con esa cuenta.
+   - **Contraseña incorrecta:** verifica que no sale de la página de inicio de sesión y que aparece *"Your email or password is incorrect!"*.
 3. **Después** (`afterEach`): elimina la cuenta por API, aunque la prueba falle.
 
-Así la prueba no depende de datos creados a mano y no deja cuentas sueltas.
+Así las pruebas no dependen de datos creados a mano y no dejan cuentas sueltas.
+
+### Búsqueda de producto (`tests/busqueda.spec.ts`)
+
+Busca *"Blue Top"* por la interfaz y verifica que el resultado es ese producto. No usa la API porque el producto ya existe: no hay datos que preparar ni que borrar.
+
+**Prueba intermitente resuelta:** en WebKit fallaba porque comprobaba el resultado cuando la página todavía mostraba los 34 productos del catálogo. Ahora espera primero el título *"Searched Products"*, que solo aparece después de buscar, en lugar de usar una pausa fija.
+
+### Alcance
+
+El sitio publica [26 casos de prueba](https://automationexercise.com/test_cases) sugeridos. Este proyecto se concentra en **Autenticación y Productos**, los dos módulos analizados y probados manualmente. Quedan fuera el carrito, la compra, el formulario de contacto y la suscripción. El carrito se trabaja en el [Proyecto 1](../1%20-%20SauceDemo%20%28UI%29/README.md).
 
 ### Integración continua
 
