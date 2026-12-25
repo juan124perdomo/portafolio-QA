@@ -67,6 +67,7 @@
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
               "pm.test(\"el status es 500\", function () {",
               "  pm.response.to.have.status(500);",
@@ -78,10 +79,7 @@
               "pm.test(\"Hallazgo: no devuelve SOAP Fault\", function () {",
               "    pm.expect(pm.response.text()).to.not.include(\"soap:Fault\");",
               "});"
-            ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            ]
           }
         }
       ],
@@ -90,13 +88,12 @@
         "header": [
           {
             "key": "Content-Type",
-            "value": "text/xml; charset=utf-8",
-            "type": "text"
+            "value": "text/xml; charset=utf-8"
           }
         ],
         "body": {
           "mode": "raw",
-          "raw": "<soap:Envelope>\r\n  <soap:Body>\r\n    <soap:Fault>\r\n      <faultcode>soap:Client</faultcode>\r\n      <faultstring>explica qué estuvo mal</faultstring>\r\n    </soap:Fault>\r\n  </soap:Body>\r\n</soap:Envelope>",
+          "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\r\n  <soap:Body>\r\n    <CapitalCity xmlns=\"http://www.oorsprong.org/websamples.countryinfo\">\r\n      <sCountryISOCode>CO</sCountryISOCode>\r\n  </soap:Body>\r\n</soap:Envelope>",
           "options": {
             "raw": {
               "language": "xml"
@@ -125,6 +122,7 @@
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
               "pm.test(\"el status es 415\", function () {",
               "  pm.response.to.have.status(415);",
@@ -133,10 +131,7 @@
               "pm.test(\"Responde que el formato no es soportado\", function () {",
               "    pm.expect(pm.response.text()).to.include(\"media type is unsupported\");",
               "});"
-            ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            ]
           }
         }
       ],
@@ -145,8 +140,7 @@
         "header": [
           {
             "key": "Content-Type",
-            "value": "application/xml.",
-            "type": "text"
+            "value": "application/xml"
           }
         ],
         "body": {
