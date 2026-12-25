@@ -70,7 +70,7 @@ test("Peticion POST buscando producto sin parametro", async ({ request }) => {
 });
 
 //API 7: POST To Verify Login with valid details
-test("Peticion POST login verificado", async ({ request }) => {
+test("POST verifyLogin con datos válidos responde User exists", async ({ request }) => {
     const response = await request.post("https://automationexercise.com/api/verifyLogin", {
     form: { email: process.env.TEST_EMAIL, password: process.env.TEST_PASSWORD } 
 });
@@ -84,7 +84,7 @@ test("Peticion POST login verificado", async ({ request }) => {
 });
 
 //API 8: POST To Verify Login without email parameter
-test("Peticion POST pero con el pararametro email vacio", async ({ request }) => {
+test("POST verifyLogin sin email responde 400", async ({ request }) => {
     const response = await request.post("https://automationexercise.com/api/verifyLogin", {
     form: { password: process.env.TEST_PASSWORD } 
 });
@@ -97,7 +97,7 @@ test("Peticion POST pero con el pararametro email vacio", async ({ request }) =>
 });
 
 //API 9: DELETE To Verify Login
-test("Peticion DELETE  ", async ({ request }) => {
+test("DELETE verifyLogin responde 405", async ({ request }) => {
     const response = await request.delete("https://automationexercise.com/api/verifyLogin");
 
     expect(response.status()).toBe(200);

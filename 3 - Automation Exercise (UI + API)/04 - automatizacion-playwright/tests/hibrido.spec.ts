@@ -34,7 +34,7 @@ test.describe("Pruebas Hibridas",() => {
         
     })
 
-    test("login con usuario creado", async ({page}) => {
+    test("Inicia sesión con la cuenta creada por API", async ({page}) => {
         await page.goto("https://automationexercise.com/login");
         await page.fill("input[data-qa='login-email']", nuevoUsuario.email);
         await page.fill("input[data-qa='login-password']", nuevoUsuario.password);
