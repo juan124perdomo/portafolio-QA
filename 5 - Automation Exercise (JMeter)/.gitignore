@@ -1,0 +1,3 @@
+# Resultados y reporte HTML: se generan en cada corrida
+resultados/
+jmeter.log
